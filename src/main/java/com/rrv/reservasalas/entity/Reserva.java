@@ -2,33 +2,66 @@ package com.rrv.reservasalas.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
 @Getter
 public class Reserva {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private LocalDate data;
+    private LocalDateTime inicio;
 
-    private LocalTime horarioInicio;
+    private LocalDateTime fim;
 
-    private LocalTime horarioFim;
+    private int quantidadePessoas;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "sala_id", nullable = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "sala_id")
     private Sala sala;
+
+    public Reserva(int quantidadePessoas, LocalDateTime inicio, LocalDateTime fim, Usuario usuario, Sala sala) {
+        if (inicio == null || fim == null) {
+            throw new IllegalArgumentException("Início e fim da reserva são obrigatórios");
+        }
+
+        if (inicio.isAfter(fim)) {
+            throw new IllegalArgumentException("O início não pode ser depois do fim");
+        }
+
+        if (inicio.isEqual(fim)) {
+            throw new IllegalArgumentException("O início e fim não podem ser iguais");
+        }
+
+        if (quantidadePessoas <= 0) {
+            throw new IllegalArgumentException("A quantidade de pessoas deve ser maior que zero");
+        }
+
+        if (usuario == null) {
+            throw new IllegalArgumentException("Usuário é obrigatório");
+        }
+
+        if (sala == null) {
+            throw new IllegalArgumentException("Sala é obrigatória");
+        }
+
+        if (quantidadePessoas > sala.getCapacidade()) {
+            throw new IllegalArgumentException("Quantidade de pessoas excede a capacidade da sala");
+        }
+
+        this.quantidadePessoas = quantidadePessoas;
+        this.inicio = inicio;
+        this.fim = fim;
+        this.usuario = usuario;
+        this.sala = sala;
+    }
 }
