@@ -54,6 +54,10 @@ public class Reserva {
             throw new IllegalArgumentException("Sala é obrigatória");
         }
 
+        if (!sala.isAtivo()) {
+            throw new IllegalArgumentException("Não é possível reservar uma sala inativa");
+        }
+
         if (quantidadePessoas > sala.getCapacidade()) {
             throw new IllegalArgumentException("Quantidade de pessoas excede a capacidade da sala");
         }
