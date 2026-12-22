@@ -1,0 +1,3 @@
+ALTER TABLE reserva
+    ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
+    ADD CONSTRAINT ck_reserva_status CHECK (status IN ('ATIVA', 'CANCELADA'));

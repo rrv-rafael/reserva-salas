@@ -1,5 +1,6 @@
 package com.rrv.reservasalas.entity;
 
+import com.rrv.reservasalas.enums.StatusReserva;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -20,6 +21,9 @@ public class Reserva {
     private LocalDateTime fim;
 
     private int quantidadePessoas;
+
+    @Enumerated(EnumType.STRING)
+    private StatusReserva status;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
@@ -63,9 +67,18 @@ public class Reserva {
         }
 
         this.quantidadePessoas = quantidadePessoas;
+        this.status = StatusReserva.ATIVA;
         this.inicio = inicio;
         this.fim = fim;
         this.usuario = usuario;
         this.sala = sala;
+    }
+
+    public void cancelar() {
+        if (this.status != StatusReserva.ATIVA) {
+            throw new IllegalStateException("Apenas reservas ativas podem ser canceladas");
+        }
+
+        this.status = StatusReserva.CANCELADA;
     }
 }
